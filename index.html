@@ -9,11 +9,8 @@
   <script src="https://static.zohocdn.com/catalyst/sdk/js/4.6.1/catalystWebSDK.js"></script>
   <script src="/__catalyst/sdk/init.js"></script>
 
-  <!-- SweetAlert2 -->
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-  <!-- jQuery -->
-  <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+  <!-- SweetAlert2 (pinned to an exact release) -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js"></script>
 
   <!-- Bootstrap -->
   <link
@@ -21,86 +18,18 @@
     rel="stylesheet"
   />
 
-  <!-- App JS -->
-  <script src="main.js" defer></script>
-  <link rel="stylesheet" href="main.css">
-
-  <style>
-    body {
-      background: linear-gradient(135deg, #ffffff, #f8e4ff);
-      min-height: 100vh;
-      padding: 20px;
-    }
-
-    /* Top bar */
-    .top-bar {
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    /* Center container */
-    .page-wrapper {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      margin-top: 60px;
-    }
-
-    .welcome-box {
-      background: #fff;
-      padding: 12px 20px;
-      border-radius: 10px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
-      margin-bottom: 20px;
-      font-size: 0.95rem;
-    }
-
-    .form-box {
-      background: #fff;
-      padding: 30px;
-      width: 100%;
-      max-width: 420px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    }
-
-    .radio-group label {
-      margin-right: 15px;
-      font-size: 0.95rem;
-    }
-
-    .logout-btn {
-      width: auto;
-    }
-
-    /* Dropdown multiselect styles */
-    .theatre-dropdown-wrapper { position: relative; }
-    .theatre-dropdown-button { text-align: left; }
-    .theatre-dropdown-panel {
-      position: absolute;
-      left: 0;
-      right: 0;
-      z-index: 1000;
-      background: #fff;
-      border: 1px solid #ddd;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
-      padding: 10px;
-      margin-top: 6px;
-      display: none;
-      max-height: 220px;
-      overflow: hidden;
-    }
-    .theatre-dropdown-panel.show { display: block; }
-    .theatre-dropdown-panel .options-scroll { max-height:150px; overflow-y:auto; }
-  </style>
+  <!-- App JS + CSS. The date in the file names is the release version: Slate tells browsers
+       to keep files for a year, so every release must use NEW file names (rename both files
+       and update these two lines), or visitors keep running the old code. -->
+  <script src="main.20261130.js" defer></script>
+  <link rel="stylesheet" href="main.20261130.css" />
 </head>
 
 <body>
 
   <!-- Top Right Logout -->
   <div class="top-bar">
-    <button class="btn btn-outline-danger logout-btn" onclick="logout()">
+    <button type="button" id="logout-btn" class="btn btn-outline-danger logout-btn">
       Logout
     </button>
   </div>
@@ -115,79 +44,92 @@
 
     <!-- Form -->
     <div class="form-box">
-      <h4 class="text-center mb-3">🎬 Movie Alert</h4>
+      <form id="movie-alert-form" novalidate>
+        <h4 class="text-center mb-3">🎬 Movie Alert</h4>
 
-     
+        <label for="movie-name-input" class="visually-hidden">Movie name</label>
+        <input
+          type="text"
+          id="movie-name-input"
+          name="Movie_name"
+          class="form-control mb-3"
+          placeholder="Enter Movie Name"
+        />
 
-      <input
-        type="text"
-        id="city-post-input"
-        class="form-control mb-3"
-        placeholder="Enter Movie Name"
-      />
+        <div class="radio-group mb-3">
+          <label class="form-check-label">
+            <input
+              type="radio"
+              class="form-check-input"
+              name="theatreType"
+              value="true"
+              checked
+            />
+            Preferred Theatres
+          </label>
 
-      <div class="radio-group mb-3">
-        <label class="form-check-label">
-          <input
-            type="radio"
-            class="form-check-input"
-            name="theatreType"
-            value="true"
-            checked
-          />
-          Preferred Theatres
-        </label>
+          <label class="form-check-label">
+            <input
+              type="radio"
+              class="form-check-input"
+              name="theatreType"
+              value="false"
+            />
+            All Theatres
+          </label>
+        </div>
 
-        <label class="form-check-label">
-          <input
-            type="radio"
-            class="form-check-input"
-            name="theatreType"
-            value="false"
-          />
-          All Theatres
-        </label>
-      </div>
+        <!-- Dropdown-style multiselect, shown when Preferred Theatres is selected -->
+        <div id="theatre-multiselect" class="mb-3" style="display:none;">
+          <label id="theatre-multiselect-label" class="form-label">Select Preferred Theatres</label>
 
-      <!-- NEW: dropdown-style multiselect appears when Preferred Theatres is selected -->
-      <div id="theatre-multiselect" class="mb-3" style="display:none;">
-        <label class="form-label">Select Preferred Theatres</label>
+          <div class="theatre-dropdown-wrapper">
+            <button
+              type="button"
+              id="theatre-dropdown-button"
+              class="btn btn-outline-secondary w-100 theatre-dropdown-button"
+              aria-expanded="false"
+              aria-controls="theatre-dropdown-panel"
+              aria-labelledby="theatre-multiselect-label theatre-dropdown-button"
+            >
+              Choose theatres
+            </button>
 
-        <div class="theatre-dropdown-wrapper">
-          <button type="button" id="theatre-dropdown-button" class="btn btn-outline-secondary w-100 theatre-dropdown-button">
-            Choose theatres
-          </button>
-
-          <div id="theatre-dropdown-panel" class="theatre-dropdown-panel">
-            <input type="text" id="theatre-search" class="form-control mb-2" placeholder="Search theatres..." />
-            <div class="options-scroll">
-              <div id="theatre-options" class="list-group">
-                <!-- items will be populated from JavaScript -->
+            <div
+              id="theatre-dropdown-panel"
+              class="theatre-dropdown-panel"
+              role="group"
+              aria-labelledby="theatre-multiselect-label"
+            >
+              <input
+                type="text"
+                id="theatre-search"
+                class="form-control mb-2"
+                placeholder="Search theatres..."
+                aria-label="Search theatres"
+              />
+              <div class="options-scroll">
+                <div id="theatre-options" class="list-group">
+                  <!-- items will be populated from JavaScript -->
+                </div>
+                <div id="theatre-no-results" class="text-muted small px-2 py-1" role="status" hidden></div>
               </div>
             </div>
           </div>
+
+          <!-- template used by JS to render each theatre option -->
+          <template id="theatre-item-template">
+            <label class="list-group-item">
+              <input class="form-check-input theatre-option me-2" type="checkbox" value="" />
+              <span class="theatre-label"></span>
+            </label>
+          </template>
         </div>
 
-        <!-- template used by JS to render each theatre option -->
-        <template id="theatre-item-template">
-          <label class="list-group-item">
-            <input class="form-check-input theatre-option me-2" type="checkbox" value="" />
-            <span class="theatre-label"></span>
-          </label>
-        </template>
-      </div>
-
-       <!-- NEW: optional email input for public users -->
-       <!-- <input
-       type="email"
-       id="email-input"
-       class="form-control mb-3"
-       placeholder="Enter email (optional)"
-     /> -->
-
-      <button class="btn btn-primary w-100" onclick="postAlienEncounter(); return false;">
-        Submit
-      </button>
+        <button type="submit" id="submit-btn" class="btn btn-primary w-100">
+          Submit
+        </button>
+      </form>
     </div>
 
   </div>

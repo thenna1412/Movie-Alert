@@ -1,0 +1,82 @@
+#theatre-dropdown-button:hover{
+    color: inherit;
+     background-color:inherit;
+     border-color: inherit;
+}
+
+#theatre-dropdown-button:first-child:active{
+     color: inherit;
+     background-color:inherit;
+     border-color: inherit;
+}
+
+/* ---------------------------------------------------------
+   Page layout (moved here from the inline <style> in index.html)
+   --------------------------------------------------------- */
+body {
+  background: linear-gradient(135deg, #ffffff, #f8e4ff);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* Top bar */
+.top-bar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Center container */
+.page-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  margin-top: 60px;
+}
+
+.welcome-box {
+  background: #fff;
+  padding: 12px 20px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+}
+
+.form-box {
+  background: #fff;
+  padding: 30px;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.radio-group label {
+  margin-right: 15px;
+  font-size: 0.95rem;
+}
+
+.logout-btn {
+  width: auto;
+}
+
+/* Dropdown multiselect styles */
+.theatre-dropdown-wrapper { position: relative; }
+.theatre-dropdown-button { text-align: left; }
+.theatre-dropdown-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: #fff;
+  border: 1px solid #ddd;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  padding: 10px;
+  margin-top: 6px;
+  display: none;
+  max-height: 220px;
+  overflow: hidden;
+}
+.theatre-dropdown-panel.show { display: block; }
+.theatre-dropdown-panel .options-scroll { max-height:150px; overflow-y:auto; }
