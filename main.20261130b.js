@@ -502,20 +502,35 @@ function setSaving(saving) {
 // Sign-in token for the API. The page (Slate) and the API are on different domains, so the
 // sign-in cookie doesn't reach the API; Catalyst checks this token instead and the API reads
 // the user from it. generateAuthToken() already returns "Zoho-oauthtoken <token>" — send as is.
+// It was seen to hang once on a fresh page load, so it gets a time limit: a hang must not leave
+// Submit stuck on "Saving…".
+const SIGN_IN_TIMEOUT_MS = 10000;
+const SIGN_IN_TIMEOUT = "SIGN_IN_TIMEOUT";
+
 async function getAuthorizationHeader() {
-  const result = await catalyst.auth.generateAuthToken();
-  const value = result && result.access_token;
-  if (typeof value !== "string" || !value) throw new Error("No sign-in token");
-  return value;
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(SIGN_IN_TIMEOUT)), SIGN_IN_TIMEOUT_MS);
+  });
+  try {
+    const result = await Promise.race([catalyst.auth.generateAuthToken(), timeout]);
+    const value = result && result.access_token;
+    if (typeof value !== "string" || !value) throw new Error("No sign-in token");
+    return value;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Resolves with { ok, status, body } for any HTTP response (body is parsed JSON or null).
-// Rejects only on network failure or timeout. No sign-in token is treated as a 401.
+// Rejects on network failure or timeout (including a stalled sign-in step), so callers show
+// "Server not reachable". No sign-in token at all is treated as a 401.
 async function requestJson(url, options) {
   let authorization;
   try {
     authorization = await getAuthorizationHeader();
   } catch (err) {
+    if (err && err.message === SIGN_IN_TIMEOUT) throw err;
     console.warn("Not signed in:", err);
     return { ok: false, status: 401, body: null };
   }
