@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#6444E4" />
   <title>Movie Alert</title>
 
   <!-- Catalyst SDK -->
@@ -12,82 +14,64 @@
   <!-- SweetAlert2 (pinned to an exact release) -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js"></script>
 
-  <!-- Bootstrap -->
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-  />
-
   <!-- App JS + CSS. The date in the file names is the release version: Slate tells browsers
        to keep files for a year, so every release must use NEW file names (rename both files
        and update these two lines), or visitors keep running the old code. -->
-  <script src="main.20261130b.js" defer></script>
-  <link rel="stylesheet" href="main.20261130b.css" />
+  <script src="main.20261201b.js" defer></script>
+  <link rel="stylesheet" href="main.20261201b.css" />
 </head>
 
 <body>
-
-  <!-- Top Right Logout -->
-  <div class="top-bar">
-    <button type="button" id="logout-btn" class="btn btn-outline-danger logout-btn">
-      Logout
-    </button>
-  </div>
-
-  <!-- Main Content -->
-  <div class="page-wrapper">
-
-    <!-- Welcome Message -->
-    <div id="email-container" class="welcome-box text-center">
-      Welcome 👋
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img src="email/movie-alert-logo.png" width="130" height="23" alt="Movie Alert" class="logo" />
+      <button type="button" id="logout-btn" class="btn-ghost">Log out</button>
     </div>
+    <p class="hero-title">Never miss a show 🍿</p>
+  </header>
 
-    <!-- Form -->
-    <div class="form-box">
+  <main class="page">
+    <p id="signed-in" class="signed-in" hidden>Signed in as <b id="user-email"></b></p>
+
+    <!-- Add / edit an alert -->
+    <section class="card" aria-labelledby="form-title">
+      <div class="card-head">
+        <h1 id="form-title" class="card-title">Add a movie alert</h1>
+        <button type="button" id="cancel-edit-btn" class="link-btn" hidden>Cancel</button>
+      </div>
+      <p id="form-sub" class="card-sub">We'll email you as soon as it's playing at your theatres.</p>
+
       <form id="movie-alert-form" novalidate>
-        <h4 class="text-center mb-3">🎬 Movie Alert</h4>
-
-        <label for="movie-name-input" class="visually-hidden">Movie name</label>
+        <label for="movie-name-input" class="field-label">Movie name</label>
         <input
           type="text"
           id="movie-name-input"
           name="Movie_name"
-          class="form-control mb-3"
-          placeholder="Enter Movie Name"
+          class="input"
+          placeholder="e.g. Avengers: Doomsday"
+          autocomplete="off"
+          maxlength="200"
         />
 
-        <div class="radio-group mb-3">
-          <label class="form-check-label">
-            <input
-              type="radio"
-              class="form-check-input"
-              name="theatreType"
-              value="true"
-              checked
-            />
-            Preferred Theatres
-          </label>
+        <fieldset class="field">
+          <legend class="field-label">Theatres</legend>
+          <div class="segmented">
+            <input type="radio" id="type-preferred" name="theatreType" value="true" checked />
+            <label for="type-preferred">My theatres</label>
+            <input type="radio" id="type-all" name="theatreType" value="false" />
+            <label for="type-all">All theatres</label>
+          </div>
+        </fieldset>
 
-          <label class="form-check-label">
-            <input
-              type="radio"
-              class="form-check-input"
-              name="theatreType"
-              value="false"
-            />
-            All Theatres
-          </label>
-        </div>
-
-        <!-- Dropdown-style multiselect, shown when Preferred Theatres is selected -->
-        <div id="theatre-multiselect" class="mb-3" style="display:none;">
-          <label id="theatre-multiselect-label" class="form-label">Select Preferred Theatres</label>
+        <!-- Searchable checklist, shown when "My theatres" is selected -->
+        <div id="theatre-multiselect" class="field">
+          <span id="theatre-multiselect-label" class="field-label">Choose your theatres</span>
 
           <div class="theatre-dropdown-wrapper">
             <button
               type="button"
               id="theatre-dropdown-button"
-              class="btn btn-outline-secondary w-100 theatre-dropdown-button"
+              class="select-btn"
               aria-expanded="false"
               aria-controls="theatre-dropdown-panel"
               aria-labelledby="theatre-multiselect-label theatre-dropdown-button"
@@ -104,35 +88,52 @@
               <input
                 type="text"
                 id="theatre-search"
-                class="form-control mb-2"
-                placeholder="Search theatres..."
+                class="input input-sm"
+                placeholder="Search theatres…"
                 aria-label="Search theatres"
               />
               <div class="options-scroll">
-                <div id="theatre-options" class="list-group">
-                  <!-- items will be populated from JavaScript -->
+                <div id="theatre-options" class="option-list">
+                  <!-- items are added from JavaScript -->
                 </div>
-                <div id="theatre-no-results" class="text-muted small px-2 py-1" role="status" hidden></div>
+                <div id="theatre-no-results" class="muted small" role="status" hidden></div>
               </div>
             </div>
           </div>
 
+          <!-- Selected theatres as removable chips -->
+          <div id="theatre-chips" class="chips"></div>
+
           <!-- template used by JS to render each theatre option -->
           <template id="theatre-item-template">
-            <label class="list-group-item">
-              <input class="form-check-input theatre-option me-2" type="checkbox" value="" />
+            <label class="option-item">
+              <input class="theatre-option" type="checkbox" value="" />
               <span class="theatre-label"></span>
             </label>
           </template>
         </div>
 
-        <button type="submit" id="submit-btn" class="btn btn-primary w-100">
-          Submit
-        </button>
+        <p id="all-theatres-note" class="hint" hidden>
+          You'll get an email for every theatre in Chennai that starts showing this movie.
+        </p>
+
+        <button type="submit" id="submit-btn" class="btn-primary">Save alert</button>
       </form>
-    </div>
+    </section>
 
-  </div>
+    <!-- Your alerts -->
+    <section class="card card-plain" aria-labelledby="alerts-title">
+      <div class="card-head">
+        <h2 id="alerts-title" class="card-title">Your alerts <span id="alerts-count" class="count"></span></h2>
+      </div>
+      <div id="alerts-status" class="alerts-status" role="status">Loading your alerts…</div>
+      <ul id="alerts-list" class="alert-list"></ul>
+    </section>
 
+    <p class="footnote">
+      Showtimes and seats can change — check District before you go.<br />
+      Movie Alert is an independent alert service, not affiliated with District.
+    </p>
+  </main>
 </body>
 </html>
