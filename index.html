@@ -17,8 +17,8 @@
   <!-- App JS + CSS. The date in the file names is the release version: Slate tells browsers
        to keep files for a year, so every release must use NEW file names (rename both files
        and update these two lines), or visitors keep running the old code. -->
-  <script src="main.20261201b.js" defer></script>
-  <link rel="stylesheet" href="main.20261201b.css" />
+  <script src="main.20261201c.js" defer></script>
+  <link rel="stylesheet" href="main.20261201c.css" />
 </head>
 
 <body>
@@ -43,15 +43,26 @@
 
       <form id="movie-alert-form" novalidate>
         <label for="movie-name-input" class="field-label">Movie name</label>
-        <input
-          type="text"
-          id="movie-name-input"
-          name="Movie_name"
-          class="input"
-          placeholder="e.g. Avengers: Doomsday"
-          autocomplete="off"
-          maxlength="200"
-        />
+        <div class="movie-field">
+          <input
+            type="text"
+            id="movie-name-input"
+            name="Movie_name"
+            class="input"
+            placeholder="Start typing, e.g. Avengers"
+            autocomplete="off"
+            maxlength="200"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="movie-suggestions"
+          />
+          <!-- Suggestions from District (booking open) and TicketNew (upcoming) -->
+          <div id="movie-suggestions-box" class="suggestions" hidden>
+            <ul id="movie-suggestions" class="suggestion-list" role="listbox" aria-label="Movie suggestions"></ul>
+            <p class="suggestions-note">From District (booking open) and TicketNew (upcoming)</p>
+          </div>
+        </div>
 
         <fieldset class="field">
           <legend class="field-label">Theatres</legend>
